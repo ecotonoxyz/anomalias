@@ -173,7 +173,7 @@ Production is the `www.ecotono.xyz` Cloud Run server, which serves the
 `ecotono-data` GCS bucket's `site/` directory as web root, so the page lives
 at `ecotono.xyz/anomalias`.
 
-**Deploy = push to `main`.** A push to `main` that changes `site/` runs
+**Deploy = push to `main`.** A push to `main` that changes `site/` (or the workflow) runs
 `.github/workflows/deploy.yml`, which syncs `site/` to
 `gs://ecotono-data/site/anomalias` (by checksum; it deletes nothing). To run it by
 hand: Actions → deploy → Run workflow. It holds no key: Google Cloud trusts runs of
