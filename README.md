@@ -69,6 +69,13 @@ geodata/         raw Overpass / FlatGeobuf downloads cached by build_data.py (no
   option, and a fly that starts before the destination's terrain tile has
   loaded would otherwise pin the camera centre at sea level (markers on a
   hillside then project off-screen). Keep it if you touch `fly()`.
+- **Small screens** — below 720 px wide or 500 px tall the index is a row of
+  numbers under the title and the map selector splits into two pills (maps,
+  images). On a phone held upright the card rises from the bottom; lying down
+  it stays at the side, narrower. Opening a card flies the place into the part
+  of the map the card leaves visible (`framing()`), and everything at the edges
+  keeps clear of the notch and the home bar (`env(safe-area-inset-*)`, with
+  `viewport-fit=cover`).
 
 Share links: `…/anomalias/#a/braco` opens an anomaly, `#m/<photo id>` a
 photo.
@@ -77,7 +84,7 @@ photo.
 
 ### From the phone, in the field
 
-The live page has a **+ foto** button (next to *fotos* in the map selector). It asks
+The live page has a **+ imagem** button (next to *imagens* in the map selector). It asks
 once for the Ecótono edit senha — the same one as `www.ecotono.xyz/login.html`, shared
 because both are the same origin — and posts the untouched original to
 `POST /api/anomalias/upload` on the edit server, which derives the web copy and thumb

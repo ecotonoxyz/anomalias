@@ -34,7 +34,13 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--ui);overflow:hidden;
+/* iOS Safari enlarges text when the phone turns to landscape unless told not to */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* body, not the initial containing block, positions every overlay, and it is sized to
+   the visible area (100dvh; the 100% above where unsupported) so that what is anchored
+   to the bottom edge stays clear of Safari's bottom toolbar. */
+body{position:relative;height:100dvh;
+  background:var(--ground);color:var(--ink);font:15px/1.55 var(--ui);overflow:hidden;
   -webkit-font-smoothing:antialiased}
 #map{position:absolute;inset:0;background:#3b3b40}
 #map canvas{cursor:default}
@@ -42,7 +48,7 @@ a{color:var(--pink)}
 button{font-family:inherit}
 
 /* ---------- brand / chrome ---------- */
-#brandwrap{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;z-index:30}
+#brandwrap{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:30}
 #brand{background:none;border:0;color:#fff;cursor:pointer;text-align:left;padding:6px 8px;
   font-family:var(--display);text-shadow:0 1px 10px rgba(0,0,0,.7)}
 #brand b{display:block;font:700 18px/1.05 var(--title);letter-spacing:.01em}
@@ -52,7 +58,7 @@ button{font-family:inherit}
 #brand:hover span{color:var(--pink)}
 
 /* anomaly index (left rail) */
-#index{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 86px);left:14px;z-index:30;
+#index{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 86px);left:max(14px,env(safe-area-inset-left));z-index:30;
   display:flex;flex-direction:column;gap:3px;padding:6px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
@@ -66,10 +72,12 @@ button{font-family:inherit}
 #index button[aria-current="true"] i{border-color:#fff}
 body.intro-open #index{display:none}
 
-#basemaps{position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:30;
+#basemaps{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:30;
   display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 28px);
   background:var(--panel);border:1px solid var(--line);border-radius:22px;
   padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+/* two groups (mapa · imagens): one bar here, split into two pills on small screens */
+#basemaps .grp{display:flex;align-items:center;gap:4px}
 #basemaps button{border:0;background:none;color:var(--muted);font:600 12.5px var(--display);
   padding:7px 13px;border-radius:99px;cursor:pointer;letter-spacing:.02em;white-space:nowrap}
 #basemaps button[aria-pressed="true"]{background:#fff;color:#14101a}
@@ -77,7 +85,7 @@ body.intro-open #index{display:none}
 #basemaps .sep{width:1px;align-self:stretch;margin:4px 2px;background:var(--line)}
 #mediatoggle[aria-pressed="true"]{background:var(--pink)!important;color:#fff!important}
 
-#camctl{position:absolute;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 34px);
+#camctl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 34px);
   z-index:30;display:flex;flex-direction:column;align-items:center;gap:5px;
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
   padding:8px 10px 9px;box-shadow:0 6px 24px rgba(0,0,0,.5);backdrop-filter:blur(6px)}
@@ -105,8 +113,9 @@ body.intro-open #index{display:none}
 #hoverchip small{color:var(--amber);font-weight:600}
 
 /* ---------- detail panel ---------- */
-#panel{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:35;
-  width:min(420px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow-y:auto;
+#panel{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:35;
+  width:min(420px,calc(100vw - 24px));overflow-y:auto;
+  max-height:calc(100% - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
   box-shadow:0 16px 48px rgba(0,0,0,.6);backdrop-filter:blur(10px);display:none}
 #panel.on{display:block}
@@ -115,7 +124,8 @@ body.intro-open #index{display:none}
   cursor:pointer;line-height:1}
 #panel .close:hover{background:var(--pink)}
 #panel figure{margin:0;background:#000;border-radius:16px 16px 0 0;overflow:hidden;line-height:0}
-#panel figure img{width:100%;max-height:48vh;object-fit:contain;display:block}
+/* svh, not vh: iOS measures vh as if Safari's toolbars were hidden */
+#panel figure img{width:100%;height:auto;max-height:48vh;max-height:48svh;object-fit:contain;display:block}
 #panel .body{padding:16px 18px 18px}
 #panel .eyebrow{margin:0 0 4px;padding-right:36px;font:700 10.5px var(--display);letter-spacing:.11em;
   text-transform:uppercase;color:var(--pink)}
@@ -153,13 +163,15 @@ body.intro-open #index{display:none}
 /* above #about (60) so Escape and clicks resolve in the order the reader expects */
 #lightbox{position:absolute;inset:0;z-index:70;display:none;
   background:rgba(6,4,9,.95);backdrop-filter:blur(3px);
-  align-items:center;justify-content:center;padding:clamp(8px,2vw,28px)}
+  align-items:center;justify-content:center;
+  padding:max(clamp(8px,2vw,28px),env(safe-area-inset-top)) max(clamp(8px,2vw,28px),env(safe-area-inset-right))
+          max(clamp(8px,2vw,28px),env(safe-area-inset-bottom)) max(clamp(8px,2vw,28px),env(safe-area-inset-left))}
 #lightbox.on{display:flex}
 #lightbox img{max-width:100%;max-height:100%;object-fit:contain;display:block;cursor:zoom-in}
 /* zoomed: show the file at its own size and let the overlay scroll */
 #lightbox.zoom{overflow:auto;align-items:flex-start;justify-content:flex-start;padding:0}
 #lightbox.zoom img{max-width:none;max-height:none;cursor:zoom-out}
-#lightbox .lbclose{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;
+#lightbox .lbclose{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;
   width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
   background:rgba(10,6,12,.72);color:#fff;font-size:19px;line-height:1;cursor:pointer}
 #lightbox .lbclose:hover{background:var(--pink);border-color:var(--pink)}
@@ -194,7 +206,7 @@ body.intro-open #index{display:none}
   color:#fff;font:400 16px/1.45 var(--display)}   /* 16px keeps iOS from zooming on focus */
 #panel form.up textarea{resize:vertical}
 #panel form.up .prev{border-radius:12px;margin:12px 0 0}
-#panel form.up .prev img{max-height:32vh}
+#panel form.up .prev img{max-height:32vh;max-height:32svh}
 #panel form.up .hint{margin:7px 0 0;font:500 12px var(--display);color:var(--faint)}
 #panel form.up .geo{margin:13px 0 0;padding:10px 12px;border:1px solid var(--amber);
   border-radius:10px;color:var(--amber)}
@@ -224,6 +236,8 @@ body.intro-open #index{display:none}
    drift off their spot. All styling/animation lives on the inner .face. */
 .mk{width:var(--mk-size,40px);height:var(--mk-size,40px);cursor:pointer}
 body.intro-open .mk{visibility:hidden;pointer-events:none}
+/* the intro veil covers the controls anyway; hidden, they can't clash with its credits line */
+body.intro-open #basemaps,body.intro-open #camctl{visibility:hidden}
 .mk .face{position:absolute;inset:0;border-radius:50%;border:2.5px solid #fff;
   background:#000 center/cover no-repeat;box-shadow:0 2px 12px rgba(0,0,0,.65);
   transition:transform .15s,border-color .15s}
@@ -232,7 +246,9 @@ body.intro-open .mk{visibility:hidden;pointer-events:none}
 
 /* ---------- overlays ---------- */
 .veil{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;padding:24px;
+  align-items:center;justify-content:center;text-align:center;
+  padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right))
+          max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
   background:linear-gradient(180deg,rgba(10,5,14,.6),rgba(10,5,14,.14) 30%,rgba(10,5,14,.14) 62%,rgba(10,5,14,.75));
   opacity:1;transition:opacity .9s}
 .veil.off{opacity:0;pointer-events:none}
@@ -246,7 +262,8 @@ body.intro-open .mk{visibility:hidden;pointer-events:none}
   font:700 16px var(--display);letter-spacing:.05em;padding:13px 30px;border-radius:99px;
   cursor:pointer;transition:background .2s,color .2s;backdrop-filter:blur(3px)}
 #intro .go:hover{background:#fff;color:#14101a}
-#intro .credits{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;
+#intro .credits{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));
+  left:env(safe-area-inset-left);right:env(safe-area-inset-right);
   font:600 12px var(--display);color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #intro .credits b{letter-spacing:.06em}
 
@@ -270,20 +287,68 @@ body.intro-open .mk{visibility:hidden;pointer-events:none}
   border:0;background:rgba(255,255,255,.1);color:#fff;font-size:17px;cursor:pointer}
 #about .close:hover{background:var(--pink)}
 
-/* ---------- mobile ---------- */
+/* ---------- small screens: phones either way up, and short windows ---------- */
+@media (max-width:720px), (max-height:500px){
+  /* the index becomes a row of numbers under the title */
+  #index{top:calc(max(12px,env(safe-area-inset-top)) + 70px);flex-direction:row;flex-wrap:wrap;
+    max-width:calc(100% - 28px)}
+  #index button span{display:none}
+  /* The bar is wider than a phone. Its two groups become pills of their own: the maps at
+     the bottom (scrolling sideways on the narrowest screens), the images just above them,
+     or at the top right on a phone lying down (see below). The wrapper is static and has
+     no backdrop-filter, so the body, not it, positions the pills. */
+  #basemaps{position:static;display:block;padding:0;border:0;border-radius:0;max-width:none;
+    background:none;box-shadow:none;backdrop-filter:none}
+  #basemaps .sep{display:none}
+  #basemaps .grp{position:absolute;z-index:30;padding:4px;background:var(--panel);
+    border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.5);
+    backdrop-filter:blur(6px)}
+  #basemaps .grp-base{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));
+    max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)));
+    overflow-x:auto;scrollbar-width:none}
+  #basemaps .grp-base::-webkit-scrollbar{display:none}
+  #basemaps .grp-img{left:max(12px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px)}
+  #basemaps button{padding:7px 8px}
+  #camctl{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px)}   /* clears the map pill */
+  #about .card{padding:26px 22px;border-radius:16px}
+}
 @media (max-width:720px){
-  #panel{top:auto;bottom:0;right:0;left:0;width:100%;max-height:68vh;
+  #north{display:none}
+}
+/* phones held upright: the card rises from the bottom */
+@media (max-width:720px) and (orientation:portrait){
+  #panel{top:auto;bottom:0;right:0;left:0;width:100%;max-height:60%;
     border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0}
   #panel figure{border-radius:18px 18px 0 0}
-  #panel figure img{max-height:34vh}
-  #basemaps{bottom:auto;top:max(12px,env(safe-area-inset-top));left:auto;right:12px;
-    max-width:calc(100vw - 150px);justify-content:flex-end}
-  #index{top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:12px;flex-direction:row;
-    flex-wrap:wrap;max-width:calc(100vw - 96px)}
-  #index button span{display:none}
-  #north{display:none}
-  #camctl{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 4px)}
-  #about .card{padding:26px 22px;border-radius:16px}
+  #panel figure img{max-height:34vh;max-height:34svh}
+  #panel .body{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+/* too narrow for the image pill and the camera pad side by side: the pad goes above */
+@media (max-width:340px) and (orientation:portrait){
+  #camctl{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px)}
+}
+/* phones lying down: the card stays at the side, narrow enough to leave the title, the
+   numbers and the map pill clear, and the image pill moves to the top right, where only
+   an open card covers it */
+@media (max-width:720px) and (orientation:landscape), (max-height:500px) and (orientation:landscape){
+  #basemaps .grp-img{left:auto;bottom:auto;top:max(12px,env(safe-area-inset-top));
+    right:max(12px,env(safe-area-inset-right))}
+  #camctl{bottom:max(14px,env(safe-area-inset-bottom))}
+  #panel{width:min(400px,46%)}
+}
+@media (max-height:500px){
+  /* the intro's title reaches the top here, where the page's own would show through the veil */
+  body.intro-open #brandwrap{visibility:hidden}
+  /* the intro gets smaller, with the credits in the flow after the button (so they can't
+     overlap it), scrolling if it still doesn't fit */
+  #intro{justify-content:flex-start;overflow-y:auto;
+    padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #intro h1{margin-top:auto;font-size:clamp(28px,min(7.2vw,11vh),76px);
+    font-size:clamp(28px,min(7.2vw,11svh),76px)}
+  #intro h1 small{font-size:clamp(13px,min(2.6vw,5vh),24px);font-size:clamp(13px,min(2.6vw,5svh),24px)}
+  #intro .poem{margin-top:12px;font-size:15px}
+  #intro .go{margin-top:16px}
+  #intro .credits{position:static;margin:14px 0 auto}
 }
 @media (prefers-reduced-motion:reduce){
   .veil{transition:none}
@@ -303,15 +368,20 @@ body.intro-open .mk{visibility:hidden;pointer-events:none}
 
 <nav id="index" aria-label="anomalias"></nav>
 
-<div id="basemaps" role="radiogroup" aria-label="mapa">
-  <button data-b="relevo" role="radio" aria-pressed="true" title="Topografia colorida do Pedal Hidrográfico">relevo</button>
-  <button data-b="sat" role="radio" aria-pressed="false">satélite</button>
-  <button data-b="osm" role="radio" aria-pressed="false" title="OpenStreetMap">osm</button>
-  <button data-b="igc" data-hist role="radio" aria-pressed="false" title="folhas topográficas IGC-SP, 1895–1920">1895–1920</button>
-  <button data-b="sara" data-hist role="radio" aria-pressed="false" title="mapeamento SARA Brasil, 1930">1930</button>
+<div id="basemaps">
+  <!-- toggle buttons (aria-pressed), not radios: a role="radio" ignores aria-pressed -->
+  <div class="grp grp-base" role="group" aria-label="mapa">
+    <button data-b="relevo" aria-pressed="true" title="Topografia colorida do Pedal Hidrográfico">relevo</button>
+    <button data-b="sat" aria-pressed="false">satélite</button>
+    <button data-b="osm" aria-pressed="false" title="OpenStreetMap">osm</button>
+    <button data-b="igc" data-hist aria-pressed="false" title="folhas topográficas IGC-SP, 1895–1920">1895–1920</button>
+    <button data-b="sara" data-hist aria-pressed="false" title="mapeamento SARA Brasil, 1930">1930</button>
+  </div>
   <i class="sep" aria-hidden="true"></i>
-  <button id="mediatoggle" aria-pressed="true" title="imagens no mapa">imagens</button>
-  <button id="addphoto" role="button" title="enviar uma imagem (precisa da senha de edição)">+ imagem</button>
+  <div class="grp grp-img" role="group" aria-label="imagens">
+    <button id="mediatoggle" aria-pressed="true" title="imagens no mapa">imagens</button>
+    <button id="addphoto" title="enviar uma imagem (precisa da senha de edição)">+ imagem</button>
+  </div>
 </div>
 
 <div id="camctl" role="group" aria-label="controles da câmera">
@@ -604,14 +674,61 @@ map.getCanvasContainer().addEventListener("contextmenu", function(e){ e.preventD
    ease but only releases it when this option is on; without it a fly that
    starts before the destination's terrain tile has loaded leaves the camera
    centre pinned at sea level and everything on a hillside projects off-screen. */
+var flight = null, flights = 0;     /* the last fly() to a place, checked when it lands */
 function fly(opts){
-  if(RM){ map.jumpTo(opts); }
-  else{ map.flyTo(Object.assign({essential:true, freezeElevation:true}, opts)); }
+  flight = (opts.center && opts.offset && opts.pitch != null && opts.bearing != null)
+    ? Object.assign({n: ++flights}, opts) : null;
+  var ev = flight ? {flight: flight.n} : undefined;
+  /* a jump, but through easeTo: jumpTo ignores the offset that keeps the place clear of the card */
+  if(RM){ map.easeTo(Object.assign({freezeElevation:true}, opts, {duration:0}), ev); }
+  else{ map.flyTo(Object.assign({essential:true, freezeElevation:true}, opts), ev); }
 }
-map.on("moveend", function(){
+/* The offset that puts the place an open card is about where the card leaves the map
+   visible: above the card when it rises from the bottom (phones), to its left when it
+   stands at the side over the middle of the screen (tablets, phones lying down). dy
+   drops the place a little below the middle, as suits the tilted view. Where the card
+   is clear of the middle (wide screens) the framing is the old one, [0, dy]. */
+function framing(dy){
+  var W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
+  var p = panel.getBoundingClientRect();
+  var x = W/2, top = 0, bottom = H;
+  if(p.width && p.width >= W - 2){                  /* sheet across the bottom */
+    bottom = p.top;
+    /* and below the title and the row of numbers, unless that leaves too thin a strip */
+    ["brandwrap","index"].forEach(function(id){
+      var r = document.getElementById(id).getBoundingClientRect();
+      if(r.height && r.bottom < bottom - 80) top = Math.max(top, r.bottom);
+    });
+  }else if(p.width && p.left < W/2 + 60){           /* side card over the middle */
+    x = p.left/2;
+  }else return [0, dy];
+  var y = (top + bottom)/2 + Math.min(dy, (bottom - top)*0.12);
+  return [Math.round(x - W/2), Math.round(y - H/2)];
+}
+map.on("moveend", function(e){
   /* belt and braces for the same bug on interrupted animations */
   if(map.terrain && map._elevationFreeze === true && !map.isMoving()){
     map._elevationFreeze = false; map.triggerRepaint();
+  }
+  /* When the terrain under the destination arrives in mid-flight (a share link opening
+     before the map has loaded, say), the camera, frozen for the flight at the elevation it
+     set off with, is aimed for ground at that height, and the place, drawn on its hill,
+     lands hundreds of pixels above the point it was flown to: off the top of a phone.
+     So once the flight has landed (its pitch and bearing reached exactly, which a hand on
+     the map would have stopped short of), a place that isn't where it was aimed is eased
+     back there, now that its terrain is known. */
+  var f = flight;
+  if(!f || e.flight !== f.n) return;
+  flight = null;
+  if(!panel.classList.contains("on")) return;
+  if(Math.abs(map.getPitch() - f.pitch) > 0.1 ||
+     Math.abs(((map.getBearing() - f.bearing) % 360 + 540) % 360 - 180) > 0.1) return;
+  var c = map.getContainer(), p = map.project(f.center);
+  if(Math.hypot(p.x - (c.clientWidth/2 + f.offset[0]), p.y - (c.clientHeight/2 + f.offset[1])) > 24){
+    var back = {center:f.center, pitch:f.pitch, bearing:f.bearing, offset:f.offset,
+                duration:RM ? 0 : 800, freezeElevation:true};
+    if(f.zoom != null) back.zoom = f.zoom;
+    map.easeTo(back);
   }
 });
 function fmtCoord(lat,lon){
@@ -780,7 +897,7 @@ function openAnom(a, opts){
   if(opts.fly !== false)
     fly({center:[a.lon,a.lat], zoom:a.zoom||14.3, pitch:52,
          bearing:(opts.keepBearing ? map.getBearing() : -12),
-         offset:[0,80], duration:opts.duration||2600});
+         offset:framing(80), duration:opts.duration||2600});
 }
 
 function wirePanel(){
@@ -931,7 +1048,10 @@ function openMedia(m){
 
   panel.innerHTML =
     '<button class="close" aria-label="fechar">×</button>'+
-    '<figure><img src="media/'+esc(m.file)+'" alt="'+esc(m.title||m.id)+'">'+
+    /* width and height give the photo its shape before it loads, so the card has its
+       final height when framing() measures it, and doesn't jump as the photo arrives */
+    '<figure><img src="media/'+esc(m.file)+'" alt="'+esc(m.title||m.id)+'"'+
+      (m.w > 0 && m.h > 0 ? ' width="'+Math.round(m.w)+'" height="'+Math.round(m.h)+'"' : '')+'>'+
       '<button class="expand" aria-label="ver a imagem em tela cheia" title="tela cheia">'+
         '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">'+
         '<path d="M6 1H1v5M10 15h5v-5M1 10v5h5M15 6V1h-5" fill="none" stroke="currentColor" '+
@@ -961,7 +1081,7 @@ function openMedia(m){
 
   fly({center:[m.lon,m.lat], zoom:Math.max(15.3, Math.min(map.getZoom(), 16.5)), pitch:58,
        bearing:(m.heading!=null ? m.heading : map.getBearing()),
-       offset:[0,110], duration:2400});
+       offset:framing(110), duration:2400});
 }
 
 function setMedia(on){
@@ -1458,7 +1578,8 @@ function setBase(b){
 function ensureZoomFor(b){
   /* the 1930 sheets only exist from z10 — nudge in if the map is far out */
   var z = map.getZoom();
-  if(b==="sara" && z < 10.2) fly({zoom:11, center:selAnom ? [selAnom.lon,selAnom.lat] : [-46.64,-23.55], duration:1400});
+  if(b==="sara" && z < 10.2) fly({zoom:11, center:selAnom ? [selAnom.lon,selAnom.lat] : [-46.64,-23.55],
+    offset:framing(0), duration:1400});
   if(b==="igc" && z < 8) fly({zoom:9, duration:1200});
 }
 document.getElementById("basemaps").addEventListener("click", function(e){
