@@ -1,0 +1,60 @@
+# Deploys site/ to gs://ecotono-data/site/anomalias, the folder www.ecotono.xyz/anomalias is
+# served from: on every push to main that changes site/, and on demand (Actions → deploy →
+# Run workflow), e.g. after a gcs-push.sh --mirror from the www.ecotono.xyz repo wiped the folder.
+#
+# No key is stored anywhere. GitHub vouches for the run, and Google Cloud accepts that from this
+# repository's main branch only, as a service account that can write that folder of the bucket
+# (Workload Identity Federation, set up once, for this site and ilhasdepedra, by
+# scripts/setup_github_deploy.sh in github.com/ecotonoxyz/ilhasdepedra).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # the token GitHub vouches for the run with
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEST: gs://ecotono-data/site/anomalias
+      # never split big files into parts: those are staged outside DEST, where it can't write
+      CLOUDSDK_STORAGE_PARALLEL_COMPOSITE_UPLOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@v3
+        with:
+          # both printed by scripts/setup_github_deploy.sh (in ecotonoxyz/ilhasdepedra)
+          workload_identity_provider: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-ecotono/providers/github
+          service_account: anomalias-deploy@PROJECT_ID.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Copy site/ to the bucket
+        run: |
+          # The page's "+ imagem" button (and the card's editar and apagar) keeps
+          # data/media.json up to date in the bucket, so the copy in git may be behind: the
+          # bucket's is left alone, and this one is sent only where the bucket has none.
+          held="$RUNNER_TEMP/held"
+          mkdir -p "$held"
+          if [ -e site/data/media.json ]; then mv site/data/media.json "$held/"; fi
+          # By checksum, since a fresh checkout dates every file today. Nothing in the
+          # bucket is deleted: tiles/ (not in git) and the photos sent from the page stay.
+          gcloud storage rsync --recursive --checksums-only site "$DEST"
+          if [ -e "$held/media.json" ]; then
+            gcloud storage cp --no-clobber "$held/media.json" "$DEST/data/media.json"
+          fi

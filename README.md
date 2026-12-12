@@ -171,7 +171,26 @@ python3 -m http.server 8822 -d site    # → http://localhost:8822
 
 Production is the `www.ecotono.xyz` Cloud Run server, which serves the
 `ecotono-data` GCS bucket's `site/` directory as web root, so the page lives
-at `ecotono.xyz/anomalias`. Deploy is the same rsync as ilhasdepedra
+at `ecotono.xyz/anomalias`.
+
+**Deploy = push to `main`.** A push to `main` that changes `site/` runs
+`.github/workflows/deploy.yml`, which syncs `site/` to
+`gs://ecotono-data/site/anomalias` (by checksum; it deletes nothing). To run it by
+hand: Actions → deploy → Run workflow. It holds no key: Google Cloud trusts runs of
+this repo's `main` only (Workload Identity Federation), as a service account that can
+write only `site/anomalias` in the bucket. That was set up once, in Cloud Shell, by
+`scripts/setup_github_deploy.sh` in
+[ecotonoxyz/ilhasdepedra](https://github.com/ecotonoxyz/ilhasdepedra), which does it
+for both sites (safe to re-run).
+
+The workflow leaves two things alone:
+
+- **`data/media.json`**, which the page's uploads, edits and deletes write in the
+  bucket: it never overwrites the bucket's copy (it only puts the repo's there when
+  the bucket has none), so edits made here (titles, texts) don't go out by push.
+- **`site/tiles/`**, which is not in git (~200 MB): the bucket keeps what it has.
+
+Both go with the full deploy, by hand from a machine signed in to gcloud
 (`site/tiles` included, ~200 MB the first time, incremental afterwards):
 
 ```
@@ -179,7 +198,7 @@ scripts/pull_uploads.sh          # first: fold in anything uploaded from the pho
 gcloud storage rsync --recursive site gs://ecotono-data/site/anomalias
 ```
 
-The rsync overwrites the bucket's `site/anomalias/data/media.json` with the local one,
+That rsync overwrites the bucket's `site/anomalias/data/media.json` with the local one,
 so skipping the pull would erase photos uploaded since the last deploy while their
 jpegs stay orphaned in the bucket. Uploads also read-modify-write that file, so leave
 at least 20 minutes between a deploy and the next phone upload (the running instance
@@ -192,4 +211,5 @@ server's bucket mount refreshes its cache. (The server used to write
 precompressed `*.gz` siblings; that build step is gone, so any `.gz` still
 in the bucket is a leftover and can be deleted.) **Caveat:** `gcs-push.sh --mirror` in
 the www.ecotono.xyz repo mirrors *its* `site/` over the bucket and would
-delete `site/anomalias` — re-run the rsync above after any `--mirror` push.
+delete `site/anomalias` — re-run the full deploy above after any `--mirror` push
+(the workflow alone would bring the page back without its tiles).
