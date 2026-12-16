@@ -1685,5 +1685,21 @@ window.__openMedia = function(id){ var m = media.find(function(x){return x.id===
 window.__dismissIntro = dismissIntro;
 })();
 </script>
+<!-- contagem de uso: totais por dia, sem identificar ninguém. atencao.js é cópia de
+     pedalhidro/atencao (client/atencao.js); mudou lá, copie e troque o ?v= -->
+<script src="atencao.js?v=f222d88e"></script>
+<script>
+if(window.Atencao) (function(){
+  function on(id){ return document.getElementById(id).classList.contains("on"); }
+  Atencao.start({
+    site:"ANOMALIAS", hosts:["www.ecotono.xyz"], idle:{READSTORY:180, UPLOAD:180},
+    activity:function(){
+      if(on("panel") && document.getElementById("up-file")) return "UPLOAD";
+      if(on("panel") || on("lightbox")) return "READSTORY";
+      return "BROWSE";
+    }
+  });
+})();
+</script>
 </body>
 </html>
